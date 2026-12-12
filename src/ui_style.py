@@ -271,6 +271,14 @@ div[data-testid="stFormSubmitButton"] > button:active { transform: translateY(0)
     background: linear-gradient(90deg, rgba(34, 211, 238, 0.5), transparent);
 }
 
+.risk-card code {
+    background: rgba(34, 211, 238, 0.12);
+    color: #67E8F9;
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+}
+
+
 /* ---------- Respect reduced-motion users ---------- */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
