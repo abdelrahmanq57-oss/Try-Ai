@@ -182,6 +182,13 @@ div[data-testid="stColumn"]:nth-of-type(3) div[data-testid="stMetric"] { animati
 div[data-testid="stColumn"]:nth-of-type(4) div[data-testid="stMetric"] { animation-delay: 0.24s; }
 div[data-testid="stColumn"]:nth-of-type(5) div[data-testid="stMetric"] { animation-delay: 0.32s; }
 
+div[data-testid="stMetricValue"] { font-size: 1.9rem; }
+div[data-testid="stMetricValue"] > div {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+
 /* ---------- Form ---------- */
 div[data-testid="stForm"] {
     background: rgba(15, 23, 42, 0.55);
@@ -292,14 +299,49 @@ def render_hero(badge: str, title: str, subtitle: str) -> None:
 
 
 def style_plotly(fig):
+
     """Apply consistent transparent dark-theme layout to Plotly figures."""
     fig.update_layout(
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(15,23,42,0.35)",
-        font=dict(color="#E2E8F0"),
-        margin=dict(l=20, r=20, t=48, b=24),
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#E2E8F0", size=13),
+        colorway=["#22D3EE", "#8B5CF6", "#F472B6", "#34D399", "#FBBF24", "#60A5FA"],
+        margin=dict(l=20, r=20, t=56, b=24),
+        title_font=dict(size=17, color="#F8FAFC"),
+        hoverlabel=dict(
+            bgcolor="#0F172A",
+            bordercolor="#22D3EE",
+            font=dict(color="#F8FAFC", size=13),
+        ),
+        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color="#CBD5E1")),
+        bargap=0.35,
+        transition=dict(duration=500, easing="cubic-in-out"),
     )
-    fig.update_xaxes(gridcolor="rgba(148,163,184,0.12)")
-    fig.update_yaxes(gridcolor="rgba(148,163,184,0.12)")
+    axis_style = dict(
+        gridcolor="rgba(148,163,184,0.10)",
+        zeroline=False,
+        linecolor="rgba(148,163,184,0.25)",
+        tickfont=dict(color="#94A3B8"),
+    )
+    fig.update_xaxes(**axis_style)
+    fig.update_yaxes(**axis_style)
+
+    # Bars: no outline, white labels
+    fig.update_traces(
+        marker_line_width=0,
+        textfont=dict(color="#F8FAFC", size=13),
+        selector=dict(type="bar"),
+    )
+    # Donut / pie: dark gaps between slices
+    fig.update_traces(
+        marker_line_color="#070B1A",
+        marker_line_width=3,
+        selector=dict(type="pie"),
+    )
+    # Rounded bar corners (needs Plotly >= 5.19, safely skipped otherwise)
+    try:
+        fig.update_layout(barcornerradius=8)
+    except Exception:
+        pass
     return fig
