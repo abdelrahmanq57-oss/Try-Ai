@@ -1,4 +1,4 @@
-"""Shared CSS styling and UI helpers for a polished executive Streamlit theme."""
+"""Shared CSS styling and UI helpers for a creative animated Streamlit theme."""
 from __future__ import annotations
 
 import streamlit as st
@@ -11,93 +11,274 @@ html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* ---------- Animations ---------- */
+@keyframes auroraMove {
+    0%   { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+    50%  { background-position: 100% 60%, 0% 40%, 20% 0%, 0 0; }
+    100% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+}
+@keyframes heroFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes sweep {
+    0%   { left: -60%; }
+    55%  { left: 130%; }
+    100% { left: 130%; }
+}
+@keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes dotPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7); }
+    70%  { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+}
+@keyframes alertPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+    70%  { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* ---------- Page background (animated aurora) ---------- */
+.stApp {
+    background-color: #070B1A;
+    background-image:
+        radial-gradient(40rem 28rem at 15% 10%, rgba(34, 211, 238, 0.16), transparent 65%),
+        radial-gradient(38rem 26rem at 85% 5%, rgba(139, 92, 246, 0.20), transparent 65%),
+        radial-gradient(36rem 26rem at 50% 100%, rgba(236, 72, 153, 0.13), transparent 65%),
+        linear-gradient(#070B1A, #070B1A);
+    background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100%;
+    background-attachment: fixed;
+    animation: auroraMove 28s ease-in-out infinite;
+}
+
 .block-container {
     padding-top: 2rem;
     padding-bottom: 3rem;
     max-width: 1220px;
 }
 
-/* Executive Light Hero Banner */
+::selection { background: rgba(34, 211, 238, 0.35); color: #FFFFFF; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.55); }
+
+hr { border-color: rgba(148, 163, 184, 0.16) !important; }
+
+/* ---------- Sidebar ---------- */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 26, 0.97));
+    border-right: 1px solid rgba(148, 163, 184, 0.12);
+    backdrop-filter: blur(12px);
+}
+
+/* ---------- Hero banner ---------- */
 .hero-banner {
-    background: linear-gradient(125deg, #0F172A 0%, #1E3A8A 60%, #2563EB 100%);
-    border-radius: 18px;
-    padding: 1.8rem 2.1rem;
-    margin-bottom: 1.6rem;
-    box-shadow: 0 18px 36px -12px rgba(37, 99, 235, 0.28);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #0B1030, #1E1B4B, #0E7490, #6D28D9, #0B1030);
+    background-size: 300% 300%;
+    animation: heroFlow 16s ease infinite, rise 0.7s ease both;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 2rem 2.3rem;
+    margin-bottom: 1.7rem;
+    box-shadow: 0 28px 60px -22px rgba(34, 211, 238, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.hero-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+    transform: skewX(-20deg);
+    animation: sweep 7s ease-in-out infinite;
+    pointer-events: none;
 }
 .hero-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.14);
-    color: #E0F2FE;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.10);
+    color: #CFFAFE;
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
-    padding: 0.25rem 0.85rem;
+    padding: 0.28rem 0.9rem;
     font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.7rem;
+    backdrop-filter: blur(6px);
 }
-.hero-title { font-size: 2.05rem; font-weight: 800; color: #FFFFFF; margin: 0; line-height: 1.2; }
-.hero-subtitle { color: #DBEAFE; font-size: 0.98rem; margin-top: 0.45rem; margin-bottom: 0; }
+.hero-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22D3EE;
+    animation: dotPulse 2s infinite;
+}
+.hero-banner h1,
+.hero-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #FFFFFF !important;
+    margin: 0;
+    padding: 0 !important;
+    line-height: 1.2;
+    text-shadow: 0 0 34px rgba(34, 211, 238, 0.55);
+}
+.hero-banner .hero-subtitle,
+.hero-subtitle {
+    color: #DBEAFE !important;
+    font-size: 1rem;
+    margin-top: 0.55rem;
+    margin-bottom: 0;
+}
 
-/* SaaS Metric Cards with Hover Lift */
+/* ---------- Metric cards (glass + lift + glow) ---------- */
 div[data-testid="stMetric"] {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 1.05rem 1.2rem;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    position: relative;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+    animation: rise 0.6s ease both;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+div[data-testid="stMetric"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #22D3EE, #6366F1, #A855F7);
+    transform: scaleX(0.25);
+    transform-origin: left;
+    transition: transform 0.35s ease;
 }
 div[data-testid="stMetric"]:hover {
-    transform: translateY(-2px);
-    border-color: #93C5FD;
-    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.09);
+    transform: translateY(-5px);
+    border-color: rgba(34, 211, 238, 0.55);
+    box-shadow: 0 18px 36px rgba(34, 211, 238, 0.14), 0 8px 26px rgba(0, 0, 0, 0.35);
 }
-div[data-testid="stMetricLabel"] { color: #64748B; font-weight: 600; font-size: 0.82rem; }
-div[data-testid="stMetricValue"] { color: #0F172A; font-weight: 800; }
+div[data-testid="stMetric"]:hover::before { transform: scaleX(1); }
+div[data-testid="stMetricLabel"] { color: #94A3B8; font-weight: 600; font-size: 0.84rem; }
+div[data-testid="stMetricValue"] { color: #F8FAFC; font-weight: 800; }
 
+div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stMetric"] { animation-delay: 0.08s; }
+div[data-testid="stColumn"]:nth-of-type(3) div[data-testid="stMetric"] { animation-delay: 0.16s; }
+div[data-testid="stColumn"]:nth-of-type(4) div[data-testid="stMetric"] { animation-delay: 0.24s; }
+div[data-testid="stColumn"]:nth-of-type(5) div[data-testid="stMetric"] { animation-delay: 0.32s; }
+
+/* ---------- Form ---------- */
 div[data-testid="stForm"] {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 1.5rem;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 20px;
+    padding: 1.5rem 1.6rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+    animation: rise 0.7s ease both;
 }
 
+/* Inputs glow on focus */
+[data-baseweb="input"] > div,
+[data-baseweb="select"] > div,
+[data-baseweb="textarea"] {
+    border-radius: 11px !important;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+[data-baseweb="input"]:focus-within > div,
+[data-baseweb="select"]:focus-within > div {
+    border-color: #22D3EE !important;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22);
+}
+
+/* ---------- Buttons (animated gradient) ---------- */
+.stButton > button,
+div[data-testid="stFormSubmitButton"] > button {
+    background: linear-gradient(135deg, #06B6D4, #6366F1, #A855F7);
+    background-size: 220% 220%;
+    background-position: 0% 50%;
+    color: #FFFFFF;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 10px 26px -8px rgba(99, 102, 241, 0.65);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.5s ease;
+}
+.stButton > button:hover,
+div[data-testid="stFormSubmitButton"] > button:hover {
+    background-position: 100% 50%;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px -8px rgba(34, 211, 238, 0.6);
+    color: #FFFFFF;
+}
+.stButton > button:active,
+div[data-testid="stFormSubmitButton"] > button:active { transform: translateY(0); }
+
+/* ---------- Risk / Co-Pilot cards ---------- */
 .risk-card {
-    border-radius: 14px;
-    padding: 1.2rem 1.4rem;
+    border-radius: 18px;
+    padding: 1.25rem 1.45rem;
     margin-bottom: 1rem;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    animation: rise 0.6s ease both;
+    transition: transform 0.2s ease;
 }
-.risk-low { border-left: 5px solid #10B981; }
-.risk-moderate { border-left: 5px solid #F59E0B; }
-.risk-high { border-left: 5px solid #EF4444; }
+.risk-card:hover { transform: translateY(-3px); }
+.risk-low { border-left: 5px solid #22C55E; box-shadow: 0 12px 32px rgba(34, 197, 94, 0.12); }
+.risk-moderate { border-left: 5px solid #F59E0B; box-shadow: 0 12px 32px rgba(245, 158, 11, 0.12); }
+.risk-high { border-left: 5px solid #EF4444; animation: rise 0.6s ease both, alertPulse 2.4s infinite 0.8s; }
 
+/* ---------- Section headers ---------- */
 .section-header {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 800;
-    color: #0F172A;
-    margin: 0.5rem 0 0.75rem;
+    color: #F8FAFC;
+    margin: 0.6rem 0 0.8rem;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
+}
+.section-header::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.5), transparent);
+}
+
+/* ---------- Respect reduced-motion users ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 """
 
 
 def apply_custom_theme() -> None:
-    """Inject consistent light SaaS styling across Streamlit pages."""
+    """Inject consistent animated dark styling across Streamlit pages."""
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
 def render_hero(badge: str, title: str, subtitle: str) -> None:
-    """Render an executive hero header banner."""
+    """Render an animated hero header banner."""
     st.markdown(
         f"""
         <div class="hero-banner">
@@ -111,12 +292,14 @@ def render_hero(badge: str, title: str, subtitle: str) -> None:
 
 
 def style_plotly(fig):
-    """Apply consistent light-theme layout to Plotly figures."""
+    """Apply consistent transparent dark-theme layout to Plotly figures."""
     fig.update_layout(
-        template="plotly_white",
+        template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248,250,252,0.7)",
-        font=dict(color="#0F172A"),
+        plot_bgcolor="rgba(15,23,42,0.35)",
+        font=dict(color="#E2E8F0"),
         margin=dict(l=20, r=20, t=48, b=24),
     )
+    fig.update_xaxes(gridcolor="rgba(148,163,184,0.12)")
+    fig.update_yaxes(gridcolor="rgba(148,163,184,0.12)")
     return fig
