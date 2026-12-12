@@ -1,7 +1,9 @@
 import datetime
 import os
+import re
 
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from src.copilot import ask_llm_copilot, classify_failure_risk, generate_rule_based_advice
@@ -38,6 +40,13 @@ except Exception as e:
 def _clean_text(value: str) -> str | None:
     stripped = (value or "").strip()
     return stripped if stripped else None
+
+
+def _md_to_html(text: str) -> str:
+    """Convert the small subset of markdown used in advice text to HTML."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"`(.+?)`", r"<code>\1</code>", text)
+    return text
 
 
 # ===========================
@@ -167,9 +176,38 @@ if "last_explanation" in st.session_state:
         text_auto=".1%",
         title="Model Outcome Indicator Scores",
     )
-    fig_prob.update_layout(yaxis_range=[0, 1], showlegend=False)
+    fig_prob.update_layout(showlegend=False)
     style_plotly(fig_prob)
-    st.plotly_chart(fig_prob, use_container_width=True)
+    fig_prob.update_yaxes(tickformat=".0%", range=[0, 1.12])
+    fig_prob.update_traces(textposition="outside", cliponaxis=False)
+
+    gauge_color = "#EF4444" if "High" in risk_tier else ("#F59E0B" if "Moderate" in risk_tier else "#22C55E")
+    fig_gauge = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=closed_score * 100,
+            number={"suffix": "%", "font": {"size": 44, "color": "#F8FAFC"}},
+            title={"text": f"Failure Risk — {risk_tier}", "font": {"size": 16, "color": "#CBD5E1"}},
+            gauge={
+                "axis": {"range": [0, 100], "tickcolor": "#64748B"},
+                "bar": {"color": gauge_color, "thickness": 0.35},
+                "bgcolor": "rgba(148,163,184,0.12)",
+                "borderwidth": 0,
+            },
+        )
+    )
+    fig_gauge.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#E2E8F0"),
+        height=330,
+        margin=dict(l=24, r=24, t=70, b=10),
+    )
+
+    g_col, b_col = st.columns([1, 2])
+    with g_col:
+        st.plotly_chart(fig_gauge, use_container_width=True)
+    with b_col:
+        st.plotly_chart(fig_prob, use_container_width=True)
 
     st.caption(
         "⚠️ Model scores are uncalibrated risk indicators based on historical Crunchbase (~2015) patterns, "
@@ -235,7 +273,7 @@ if "last_explanation" in st.session_state:
         f"""
         <div class="risk-card {risk_css_class}">
             <h3 style="margin-top:0; margin-bottom:0.4rem; color:#F8FAFC;">{advice['risk_emoji']} Executive Assessment — {advice['risk_tier']}</h3>
-            <p style="margin:0; color:#E2E8F0;">{advice['summary']}</p>
+            <p style="margin:0; color:#E2E8F0; line-height:1.6;">{_md_to_html(advice['summary'])}</p>
         </div>
         """,
         unsafe_allow_html=True,
